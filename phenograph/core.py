@@ -1,6 +1,6 @@
 import numpy as np
 from sklearn.neighbors import NearestNeighbors
-from multiprocessing import Pool, cpu_count
+from multiprocessing import Pool
 from contextlib import closing
 from itertools import repeat
 from scipy import sparse as sp
@@ -154,9 +154,9 @@ def parallel_jaccard_kernel(idx, n_jobs=-1):
         row indices, column indices, and nonzero values for a sparse adjacency matrix
     """
     if n_jobs == -1:
-        n_jobs = cpu_count()
+        n_jobs = len(os.sched_getaffinity(0))
     if n_jobs < -1:
-        n_jobs = cpu_count() + 1 + n_jobs
+        n_jobs = len(os.sched_getaffinity(0)) + 1 + n_jobs
 
     n = len(idx)
     with closing(Pool(n_jobs)) as pool:
@@ -285,7 +285,6 @@ def runlouvain(filename, max_runs=100, time_limit=2000, tol=1e-3):
     run = 0
     updated = 0
     while run - updated < 20 and run < max_runs and (time.time() - tic) < time_limit:
-
         # run community
         fout = open(filename + ".tree", "w")
         args = [
@@ -307,7 +306,6 @@ def runlouvain(filename, max_runs=100, time_limit=2000, tol=1e-3):
 
         # continue only if we've reached a higher modularity than before
         if q[-1] - Q > tol:
-
             Q = q[-1]
             updated = run
 
